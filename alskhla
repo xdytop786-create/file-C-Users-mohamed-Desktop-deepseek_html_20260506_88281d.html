@@ -1,0 +1,69 @@
+function doGet(e) {
+  const action = e.parameter.action;
+  if (action === 'get') {
+    return getAppointments();
+  } else if (action === 'delete') {
+    const id = e.parameter.id;
+    return deleteAppointmentById(id);
+  }
+  return ContentService.createTextOutput("مرحباً بصالون السخلة");
+}
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  if (data && data.action === 'add') {
+    return addAppointment(data);
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:"error"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function addAppointment(data) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  // التأكد من وجود رؤوس الأعمدة في الصف الأول
+  const headers = sheet.getRange(1,1,1,9).getValues()[0];
+  if (headers[0] !== "timestamp") {
+    sheet.getRange(1,1,1,9).setValues([["timestamp","","الاسم","الجوال","الخدمة","التاريخ","الوقت","id","ملاحظات"]]);
+  }
+  const row = [new Date(), "", data.name, data.phone, data.service, data.date, data.time, data.id, data.notes || ""];
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({status:"success", id:data.id}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getAppointments() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const rows = sheet.getDataRange().getValues();
+  const appointments = [];
+  for (let i=1; i<rows.length; i++) {
+    const r = rows[i];
+    if (r[7]) { // id موجود
+      appointments.push({
+        id: r[7],
+        name: r[2],
+        phone: r[3],
+        service: r[4],
+        date: r[5],
+        time: r[6],
+        notes: r[8] || "",
+        timestamp: r[0]
+      });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(appointments))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function deleteAppointmentById(id) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const data = sheet.getDataRange().getValues();
+  for (let i=data.length-1; i>=1; i--) {
+    if (data[i][7] === id) {
+      sheet.deleteRow(i+1);
+      return ContentService.createTextOutput(JSON.stringify({status:"deleted", id:id}))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:"not_found"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}index.html
