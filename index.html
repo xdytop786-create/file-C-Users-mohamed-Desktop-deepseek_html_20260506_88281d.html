@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجوزات صالون السخلة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-refresh {
+            background: #4CAF50;
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .btn-refresh:hover {
+            background: #45a049;
+        }
+        
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            padding: 8px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+        
+        .btn-delete:hover {
+            background: #da190b;
+        }
+        
+        .appointments-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .appointment-item {
+            background: #f9f9f9;
+            border-right: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .appointment-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(-5px);
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .appointment-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .appointment-phone {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .appointment-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        
+        .detail-item {
+            padding: 5px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .detail-label {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .detail-value {
+            color: #333;
+        }
+        
+        .appointment-notes {
+            background: white;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+            font-style: italic;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c62828;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2e7d32;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+            font-weight: bold;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .appointment-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💇‍♀️ صالون السخلة</h1>
+            <p>نظام حجوزات حديث وسهل</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- نموذج الإضافة -->
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: #333;">📝 حجز موعد جديد</h2>
+                
+                <div id="message"></div>
+                
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label for="name">الاسم الكامل *</label>
+                        <input type="text" id="name" name="name" placeholder="أدخل اسمك" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">رقم الجوال *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="أدخل رقم جوالك" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="service">نوع الخدمة *</label>
+                        <select id="service" name="service" required>
+                            <option value="">اختر الخدمة</option>
+                            <option value="قص شعر">قص شعر</option>
+                            <option value="صبغة">صبغة</option>
+                            <option value="علاج">علاج الشعر</option>
+                            <option value="تسريحة">تسريحة خاصة</option>
+                            <option value="شمع">إزالة شعر بالشمع</option>
+                            <option value="أخرى">خدمة أخرى</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date">التاريخ *</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="time">الوقت *</label>
+                        <input type="time" id="time" name="time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">ملاحظات إضافية</label>
+                        <textarea id="notes" name="notes" placeholder="أي ملاحظات أو طلبات خاصة..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-add">✓ تأكيد الحجز</button>
+                </form>
+            </div>
+            
+            <!-- قائمة الحجوزات -->
+            <div class="card">
+                <h2 style="margin-bottom: 15px; color: #333;">📅 الحجوزات الحالية</h2>
+                <button onclick="loadAppointments()" class="btn btn-refresh">🔄 تحديث القائمة</button>
+                <div id="appointmentsList" class="appointments-container"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ضع رابط ال Web App هنا
+        const WEB_APP_URL = 'YOUR_WEB_APP_URL_HERE';
+        
+        // التحقق من أن الرابط قد تم تعريفه
+        if (WEB_APP_URL === 'YOUR_WEB_APP_URL_HERE') {
+            document.getElementById('message').innerHTML = 
+                '<div class="error">⚠️ يجب تعيين رابط Web App في الكود أولاً</div>';
+        }
+        
+        // تعريف معرف فريد لكل حجز
+        function generateId() {
+            return 'ID_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // تحميل الحجوزات عند فتح الصفحة
+        window.addEventListener('load', function() {
+            loadAppointments();
+            setMinDate();
+        });
+        
+        // تعيين التاريخ الأدنى (اليوم)
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+        }
+        
+        // إضافة حجز جديد
+        document.getElementById('appointmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'جاري الإرسال...';
+            
+            const formData = {
+                action: 'add',
+                id: generateId(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                service: document.getElementById('service').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showMessage('✓ تم حفظ الحجز بنجاح!', 'success');
+                    document.getElementById('appointmentForm').reset();
+                    await loadAppointments();
+                } else {
+                    showMessage('✗ حدث خطأ في الحفظ', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('✗ خطأ في الاتصال بالسيرفر', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+        
+        // تحميل الحجوزات
+        async function loadAppointments() {
+            const container = document.getElementById('appointmentsList');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+            
+            try {
+                const response = await fetch(WEB_APP_URL + '?action=get');
+                const appointments = await response.json();
+                
+                if (Array.isArray(appointments) && appointments.length > 0) {
+                    // ترتيب الحجوزات حسب التاريخ والوقت
+                    appointments.sort((a, b) => {
+                        const dateA = new Date(a.date + ' ' + a.time);
+                        const dateB = new Date(b.date + ' ' + b.time);
+                        return dateA - dateB;
+                    });
+                    
+                    container.innerHTML = '';
+                    appointments.forEach(app => {
+                        container.innerHTML += `
+                            <div class="appointment-item">
+                                <div class="appointment-header">
+                                    <div class="appointment-name">${app.name}</div>
+                                    <button class="btn btn-delete" onclick="deleteAppointment('${app.id}')">حذف</button>
+                                </div>
+                                <div class="appointment-phone">📱 ${app.phone}</div>
+                                <div class="appointment-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">الخدمة:</span>
+                                        <div class="detail-value">${app.service}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">التاريخ:</span>
+                                        <div class="detail-value">${formatDate(app.date)}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">الوقت:</span>
+                                        <div class="detail-value">${app.time}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">المعرف:</span>
+                                        <div class="detail-value" style="font-size: 0.8em;">${app.id}</div>
+                                    </div>
+                                </div>
+                                ${app.notes ? `<div class="appointment-notes">📝 ملاحظات: ${app.notes}</div>` : ''}
+                            </div>
+                        `;
+                    });
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>لا توجد حجوزات حالياً</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = '<div class="error">✗ خطأ في تحميل البيانات</div>';
+            }
+        }
+        
+        // حذف حجز
+        async function deleteAppointment(id) {
+            if (confirm('هل تريد حذف هذا الحجز؟')) {
+                try {
+                    const response = await fetch(WEB_APP_URL + '?action=delete&id=' + id);
+                    const result = await response.json();
+                    
+                    if (result.status === 'deleted') {
+                        showMessage('✓ تم حذف الحجز بنجاح', 'success');
+                        await loadAppointments();
+                    } else if (result.status === 'not_found') {
+                        showMessage('✗ لم يتم العثور على الحجز', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('✗ خطأ في الحذف', 'error');
+                }
+            }
+        }
+        
+        // عرض الرسالة
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // تنسيق التاريخ
+        function formatDate(dateStr) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateStr + 'T00:00:00').toLocaleDateString('ar-SA', options);
+        }
+    </script>
+</body>
+</html>
